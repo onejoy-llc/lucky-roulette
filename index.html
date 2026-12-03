@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170c0f">
+<meta name="robots" content="noindex">
+<title>ラッキールーレット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#170c0f;
+  --wine:#4a121c;
+  --wine-deep:#2a0b11;
+  --cream:#efe5d3;
+  --paper:#f4ecdd;
+  --ink:#1d1214;
+  --brass:#c3a167;
+  --brass-dim:#8a7147;
+  --red:#c4352b;
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --latin:"Marcellus","Shippori Mincho",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#0d0708;
+  color:var(--cream);
+  font-family:var(--mincho);
+  font-weight:500;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:none;
+}
+.page{
+  position:relative;
+  max-width:430px;
+  min-height:100dvh;
+  margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 36px);
+  background:
+    radial-gradient(120% 60% at 50% 33%, #5a1723 0%, rgba(74,18,28,.55) 38%, rgba(23,12,15,0) 70%),
+    var(--night);
+  overflow:hidden;
+}
+/* 細い罫線の地紋 */
+.page::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(195,161,103,.045) 0 1px,transparent 1px 43px);
+}
+.page>*{position:relative}
+
+/* ── ヘッダー ── */
+.top{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--latin);font-size:10.5px;letter-spacing:.24em;color:var(--brass);
+  padding-bottom:12px;border-bottom:1px solid rgba(195,161,103,.32);
+}
+.top .today{letter-spacing:.14em}
+.title{text-align:center;padding:26px 0 6px}
+.title .en{
+  font-family:var(--latin);font-size:11px;letter-spacing:.42em;color:var(--brass);
+  text-indent:.42em;
+}
+.title h1{
+  font-size:clamp(30px,9.4vw,40px);font-weight:800;letter-spacing:.12em;line-height:1.25;
+  margin-top:8px;text-indent:.12em;
+}
+.title h1{font-size:clamp(24px,7.6vw,32px);white-space:nowrap}
+.title h1 span{color:var(--brass)}
+.title p{font-size:12.5px;letter-spacing:.14em;color:rgba(239,229,211,.72);margin-top:8px}
+
+/* ── ルーレット ── */
+.stage{
+  position:relative;width:min(100%,348px);aspect-ratio:1;margin:18px auto 0;
+}
+.wheel{
+  width:100%;height:100%;display:block;
+  transition:transform 6.2s cubic-bezier(.13,.62,.08,1);
+  will-change:transform;
+  filter:drop-shadow(0 18px 26px rgba(0,0,0,.55));
+}
+.wheel text{font-family:var(--mincho);font-weight:800;text-anchor:middle}
+.rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rim .bulb{fill:#f6e2b4;opacity:.9}
+.spinning .rim .bulb{animation:blink .36s steps(1) infinite}
+.spinning .rim .bulb:nth-child(even){animation-delay:.18s}
+@keyframes blink{0%{opacity:1}50%{opacity:.22}}
+.pointer{
+  position:absolute;left:50%;top:-9px;width:30px;height:40px;transform:translateX(-50%);
+  transform-origin:50% 8px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));z-index:2;
+}
+.spinning .pointer{animation:tick .13s ease-in-out infinite alternate}
+@keyframes tick{from{transform:translateX(-50%) rotate(-7deg)}to{transform:translateX(-50%) rotate(3deg)}}
+
+/* ── ボタン ── */
+.spin{
+  display:block;width:100%;margin-top:26px;height:62px;
+  border:0;border-radius:2px;cursor:pointer;
+  background:linear-gradient(180deg,#d7b77c 0%,#b8935a 100%);
+  color:var(--ink);font-family:var(--mincho);font-weight:800;font-size:18px;letter-spacing:.3em;text-indent:.3em;
+  box-shadow:0 0 0 1px var(--night),0 0 0 2px var(--brass),0 14px 24px rgba(0,0,0,.45);
+  transition:transform .12s, opacity .2s;
+}
+.spin:active{transform:translateY(2px)}
+.spin[disabled]{opacity:.55}
+.spin.done{background:transparent;color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.limit{text-align:center;font-size:11.5px;letter-spacing:.16em;color:rgba(239,229,211,.6);margin-top:12px}
+
+/* ── 賞一覧 ── */
+.sec{margin-top:44px}
+.sec h2{
+  display:flex;align-items:center;gap:14px;
+  font-family:var(--latin);font-weight:400;font-size:11px;letter-spacing:.36em;color:var(--brass);
+}
+.sec h2::after{content:"";flex:1;height:1px;background:rgba(195,161,103,.32)}
+.prizes{list-style:none;margin-top:6px}
+.prizes li{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:15px 2px;border-bottom:1px dotted rgba(239,229,211,.22);
+}
+.prizes .n{font-size:19px;font-weight:800;letter-spacing:.14em;min-width:5em}
+.prizes .b{font-size:15px;font-weight:700;letter-spacing:.06em;text-align:right}
+.prizes li.top-prize .n,.prizes li.top-prize .b{color:#e8c98c}
+.notes{list-style:none;margin-top:12px;font-size:11.5px;line-height:1.9;color:rgba(239,229,211,.66)}
+.notes li{padding-left:1em;text-indent:-1em}
+.notes li::before{content:"・"}
+footer{margin-top:40px;text-align:center;font-family:var(--latin);font-size:10px;letter-spacing:.3em;color:var(--brass-dim)}
+
+/* ── 当選チケット ── */
+.overlay{
+  position:fixed;inset:0;z-index:10;display:grid;place-items:center;
+  padding:20px;background:rgba(9,4,5,.86);
+  opacity:0;visibility:hidden;transition:opacity .35s, visibility .35s;
+  overflow-y:auto;
+}
+.overlay.open{opacity:1;visibility:visible}
+.ticket{
+  width:min(100%,340px);background:var(--paper);color:var(--ink);
+  transform:translateY(22px) scale(.96);transition:transform .5s cubic-bezier(.2,.9,.25,1.1);
+  position:relative;
+  box-shadow:0 30px 60px rgba(0,0,0,.6);
+}
+.overlay.open .ticket{transform:none}
+.t-head{
+  padding:22px 22px 24px;text-align:center;position:relative;overflow:hidden;
+}
+.t-head .en{font-family:var(--latin);font-size:10px;letter-spacing:.4em;text-indent:.4em;color:var(--red)}
+.t-head .rule{height:1px;background:var(--ink);opacity:.8;margin:12px 0 0;box-shadow:0 3px 0 -2px var(--ink)}
+.t-name{font-size:56px;font-weight:800;letter-spacing:.1em;text-indent:.1em;line-height:1.2;margin-top:16px}
+.t-benefit{
+  display:inline-block;margin-top:8px;padding:5px 18px 6px;
+  background:var(--ink);color:var(--paper);font-size:20px;font-weight:800;letter-spacing:.1em;
+}
+.t-msg{font-size:12px;letter-spacing:.1em;margin-top:14px;color:#5a4a44}
+.stamp{
+  position:absolute;right:12px;top:54px;width:62px;height:62px;border-radius:50%;
+  border:2px solid var(--red);color:var(--red);display:grid;place-items:center;
+  font-size:17px;font-weight:800;letter-spacing:.06em;line-height:1.1;
+  transform:rotate(14deg) scale(2);opacity:0;
+}
+.stamp::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid var(--red)}
+.overlay.open .stamp{animation:stamp .35s .55s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes stamp{to{transform:rotate(14deg) scale(1);opacity:.86}}
+/* ミシン目 */
+.perf{position:relative;height:0;border-top:2px dashed rgba(29,18,20,.4)}
+.perf::before,.perf::after{
+  content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#0d0607;
+}
+.perf::before{left:-10px}.perf::after{right:-10px}
+.t-proof{padding:20px 22px 22px}
+.t-proof dl{display:grid;grid-template-columns:auto 1fr;row-gap:7px;align-items:baseline}
+.t-proof dt{font-size:10.5px;letter-spacing:.2em;color:#6b5952}
+.t-proof dd{text-align:right;font-family:var(--latin);font-size:17px;letter-spacing:.08em}
+.t-proof dd small{font-family:var(--mincho);font-size:12px;font-weight:700;margin-left:3px}
+.t-proof dd{white-space:nowrap}
+.live{
+  margin-bottom:16px;padding:12px 0 11px;text-align:center;position:relative;overflow:hidden;
+  background:var(--wine);color:var(--cream);
+}
+.live .lab{font-size:10px;letter-spacing:.3em;text-indent:.3em;color:#e2c58e}
+.clock{font-family:var(--latin);font-size:25px;line-height:1.35;letter-spacing:.04em;margin-top:2px;white-space:nowrap}
+.clock small{font-family:var(--mincho);font-size:14px;font-weight:700;margin:0 6px 0 2px}
+.t-warn{margin-top:13px;font-size:11px;line-height:1.75;text-align:center;color:#4c3d39}
+.t-warn strong{color:var(--red);font-weight:800}
+.close{
+  display:block;width:100%;height:52px;border:0;border-top:1px solid rgba(29,18,20,.18);
+  background:transparent;color:var(--ink);font-family:var(--mincho);font-weight:700;font-size:14px;letter-spacing:.3em;text-indent:.3em;cursor:pointer;
+}
+@media (max-height:640px){
+  .t-name{font-size:46px}
+  .t-head{padding-top:16px;padding-bottom:18px}
+  .clock{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .wheel{transition-duration:1.2s}
+  .spinning .pointer,.spinning .rim .bulb{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <span id="shop"></span>
+    <span class="today" id="today"></span>
+  </div>
+
+  <header class="title">
+    <div class="en">LUCKY ROULETTE</div>
+    <h1>運だめし、<span>一日一回。</span></h1>
+    <p>はずれなし。その場で使える特典が当たります</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <svg class="pointer" viewBox="0 0 30 40" aria-hidden="true">
+      <path d="M15 39 L3 12 A12.5 12.5 0 1 1 27 12 Z" fill="#c4352b" stroke="#f1dcae" stroke-width="1.6"/>
+      <circle cx="15" cy="11" r="4" fill="#f1dcae"/>
+    </svg>
+    <svg class="wheel" id="wheel" viewBox="-170 -170 340 340" role="img" aria-label="ルーレット"></svg>
+    <svg class="rim" id="rim" viewBox="-170 -170 340 340" aria-hidden="true"></svg>
+  </div>
+
+  <button class="spin" id="spin" type="button">ルーレットを回す</button>
+  <p class="limit" id="limit">おひとり様 1日1回まで</p>
+
+  <section class="sec">
+    <h2>PRIZE</h2>
+    <ul class="prizes" id="prizes"></ul>
+  </section>
+
+  <section class="sec">
+    <h2>NOTICE</h2>
+    <ul class="notes">
+      <li>当選画面をスクリーンショットで保存し、ご来店時にスタッフへご提示ください。</li>
+      <li id="noteValid"></li>
+      <li>抽選日時・整理番号が確認できない画像は無効となります。</li>
+      <li>他の割引・イベントとの併用はできません。</li>
+    </ul>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="ticket" role="dialog" aria-modal="true" aria-labelledby="tName">
+    <div class="t-head">
+      <div class="en">WINNING TICKET</div>
+      <div class="rule"></div>
+      <div class="t-name" id="tName"></div>
+      <div class="t-benefit" id="tBenefit"></div>
+      <p class="t-msg">おめでとうございます</p>
+      <div class="stamp">当選</div>
+    </div>
+    <div class="perf"></div>
+    <div class="t-proof">
+      <div class="live">
+        <div class="lab">抽選日時</div>
+        <div class="clock" id="tDrawn"></div>
+      </div>
+      <dl>
+        <dt>有効期限</dt><dd id="tDate"></dd>
+        <dt>整理番号</dt><dd id="tSerial"></dd>
+      </dl>
+      <p class="t-warn">この画面を<strong>スクリーンショットで保存</strong>し、<br>ご来店時にスタッフへお見せください。</p>
+    </div>
+    <button class="close" id="close" type="button">閉じる</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   設定 ― 変更するのはここだけで大丈夫です
+   weight は「当たりやすさ」。合計に対する割合で当たります。
+   ========================================================= */
+const CONFIG = {
+  shopName: 'SHOP NAME',          // 店名
+  oncePerDay: true,               // true = 1日1回まで
+  validDays: 7,                  // 特典の有効日数（1 = 抽選した当日のみ、7 = 抽選日を含めて7日間）
+  prizes: [
+    { id: 'S', name: '特賞',   benefit: '5,000円OFF', weight: 2  },
+    { id: 'A', name: 'A賞',    benefit: '3,000円OFF', weight: 8  },
+    { id: 'B', name: 'B賞',    benefit: '2,000円OFF', weight: 15 },
+    { id: 'C', name: 'C賞',    benefit: '1,000円OFF', weight: 25 },
+    { id: 'P', name: '参加賞', benefit: '指名料無料', weight: 50 },
+  ],
+  // 円盤の並び（時計回り）。見た目だけで、当選確率には影響しません
+  wheel: ['S', 'P', 'C', 'A', 'P', 'B', 'C', 'P'],
+};
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const WEEK_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const prizeById = id => CONFIG.prizes.find(p => p.id === id);
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const STORE = 'lucky-roulette:';
+
+/* ── 画面の基本表示 ── */
+function paintStatic() {
+  const d = new Date();
+  $('shop').textContent = CONFIG.shopName;
+  $('foot').textContent = CONFIG.shopName;
+  $('today').textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${WEEK_EN[d.getDay()]}`;
+  $('prizes').innerHTML = CONFIG.prizes.map((p, i) =>
+    `<li class="${i === 0 ? 'top-prize' : ''}"><span class="n">${p.name}</span><span class="b">${p.benefit}</span></li>`
+  ).join('');
+  if (!CONFIG.oncePerDay) $('limit').textContent = '何度でも挑戦できます';
+  $('noteValid').textContent = CONFIG.validDays > 1
+    ? `特典は抽選日を含めて${CONFIG.validDays}日間有効です。`
+    : '特典は抽選した当日のみ有効です。';
+}
+
+/* ── 円盤を描く ── */
+function drawWheel() {
+  const n = CONFIG.wheel.length, seg = 360 / n, R = 150;
+  const pt = (deg, r) => {
+    const a = deg * Math.PI / 180;
+    return `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
+  };
+  let s = `<circle r="166" fill="#170c0f"/><circle r="164" fill="none" stroke="#c3a167" stroke-width="2"/>`;
+  CONFIG.wheel.forEach((id, i) => {
+    const p = prizeById(id);
+    const special = i === 0 && id === CONFIG.prizes[0].id;
+    const light = i % 2 === 1;
+    const fill = special ? '#c4352b' : light ? '#efe5d3' : '#4a121c';
+    const ink = special ? '#fff3dc' : light ? '#1d1214' : '#efe5d3';
+    const sub = special ? '#ffd9a0' : light ? '#8b2a2a' : '#d9bb84';
+    s += `<path d="M0 0 L${pt(i * seg, R)} A${R} ${R} 0 0 1 ${pt((i + 1) * seg, R)} Z" fill="${fill}" stroke="#c3a167" stroke-width="1"/>`;
+    s += `<g transform="rotate(${i * seg + seg / 2})">
+      <text y="-104" font-size="${p.name.length > 2 ? 19 : 23}" letter-spacing="1" fill="${ink}">${p.name}</text>
+      <text y="-84" font-size="10" letter-spacing=".5" fill="${sub}">${p.benefit}</text>
+    </g>`;
+  });
+  s += `<circle r="${R}" fill="none" stroke="#c3a167" stroke-width="3"/>
+    <circle r="34" fill="#170c0f" stroke="#c3a167" stroke-width="2"/>
+    <circle r="27" fill="none" stroke="#c3a167" stroke-width=".8"/>
+    <path d="M0 -15 L4 -4 L15 0 L4 4 L0 15 L-4 4 L-15 0 L-4 -4 Z" fill="#c3a167"/>`;
+  $('wheel').innerHTML = s;
+
+  let bulbs = '';
+  for (let i = 0; i < 24; i++) bulbs += `<circle class="bulb" cx="${pt(i * 15, 157.5).split(' ')[0]}" cy="${pt(i * 15, 157.5).split(' ')[1]}" r="2.6"/>`;
+  $('rim').innerHTML = bulbs;
+}
+
+/* ── 抽選 ── */
+function pickPrize() {
+  const total = CONFIG.prizes.reduce((t, p) => t + p.weight, 0);
+  let r = Math.random() * total;
+  for (const p of CONFIG.prizes) { if ((r -= p.weight) < 0) return p; }
+  return CONFIG.prizes[CONFIG.prizes.length - 1];
+}
+
+function loadToday() {
+  try { return JSON.parse(localStorage.getItem(STORE + dayKey())); } catch (e) { return null; }
+}
+function saveToday(rec) {
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith(STORE)).forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(STORE + dayKey(), JSON.stringify(rec));
+  } catch (e) {}
+}
+
+let rotation = 0, busy = false, record = null;
+
+function spin() {
+  if (busy) return;
+  if (CONFIG.oncePerDay && record && record.day === dayKey()) { showTicket(); return; }
+
+  const prize = pickPrize();
+  const slots = CONFIG.wheel.map((id, i) => id === prize.id ? i : -1).filter(i => i >= 0);
+  const idx = slots[Math.floor(Math.random() * slots.length)];
+  const seg = 360 / CONFIG.wheel.length;
+  const stopAt = idx * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.66;
+  const target = (360 - stopAt) % 360;
+  rotation += 360 * 7 + ((target - (rotation % 360) + 360) % 360);
+
+  const now = new Date();
+  record = {
+    day: dayKey(now),
+    id: prize.id,
+    drawn: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    serial: `${pad(now.getMonth() + 1)}${pad(now.getDate())}-${String(Math.floor(Math.random() * 9000) + 1000)}`,
+  };
+  if (CONFIG.oncePerDay) saveToday(record);
+
+  busy = true;
+  $('spin').disabled = true;
+  $('stage').classList.add('spinning');
+  $('wheel').style.transform = `rotate(${rotation}deg)`;
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return; finished = true;
+    $('stage').classList.remove('spinning');
+    if (navigator.vibrate) navigator.vibrate([40, 60, 120]);
+    setTimeout(() => { busy = false; $('spin').disabled = false; markDone(); showTicket(); }, 450);
+  };
+  $('wheel').addEventListener('transitionend', finish, { once: true });
+  setTimeout(finish, 6800);
+}
+
+function markDone() {
+  if (!CONFIG.oncePerDay) return;
+  $('spin').textContent = '本日の当選画面を見る';
+  $('spin').classList.add('done');
+  $('limit').textContent = '本日分は抽選済みです。また明日お試しください';
+}
+
+/* ── 当選チケット ── */
+function showTicket() {
+  const p = prizeById(record.id);
+  if (!p) return;
+  const [y, m, dd] = record.day.split('-').map(Number);
+  const drawnDay = new Date(y, m - 1, dd);
+  const until = new Date(y, m - 1, dd + Math.max(1, CONFIG.validDays) - 1);
+  const fmt = d => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}<small>（${WEEK[d.getDay()]}）</small>`;
+  $('tName').textContent = p.name;
+  $('tBenefit').textContent = p.benefit;
+  $('tDrawn').innerHTML = `${fmt(drawnDay)}${record.drawn}`;
+  $('tDate').innerHTML = `${fmt(until)}まで`;
+  $('tSerial').textContent = `No. ${record.serial}`;
+  $('overlay').classList.add('open');
+  $('overlay').setAttribute('aria-hidden', 'false');
+}
+function hideTicket() {
+  $('overlay').classList.remove('open');
+  $('overlay').setAttribute('aria-hidden', 'true');
+}
+
+/* ── 起動 ── */
+// 動作確認用：URL の末尾に ?reset を付けると当日の抽選記録を消せます
+if (location.search.includes('reset')) {
+  try { Object.keys(localStorage).filter(k => k.startsWith(STORE)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+}
+paintStatic();
+drawWheel();
+if (CONFIG.oncePerDay) {
+  record = loadToday();
+  if (record && prizeById(record.id)) markDone(); else record = null;
+}
+$('spin').addEventListener('click', spin);
+$('close').addEventListener('click', hideTicket);
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay')) hideTicket(); });
+// 日付をまたいで開きっぱなしの場合に備えて表示を更新
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && $('today').textContent.slice(8, 10) !== pad(new Date().getDate())) location.reload();
+});
+</script>
+</body>
+</html>
