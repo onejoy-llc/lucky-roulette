@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ルーレット管理画面</title>
+<style>
+:root{--paper:#f6f1e7;--card:#fffdf8;--ink:#1d1214;--sub:#6d5d57;--line:#ddd2c0;--wine:#5a1723;--brass:#a8884f;--red:#c4352b;--ok:#2f6b4a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:36px 24px 140px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+header .en{font-size:11px;letter-spacing:.3em;color:var(--brass)}
+header h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:26px;letter-spacing:.08em;line-height:1.3;margin-top:4px}
+header a{font-size:13px;color:var(--wine);text-underline-offset:4px;white-space:nowrap}
+section{margin-top:34px}
+h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:18px;letter-spacing:.08em}
+.hint{font-size:12.5px;color:var(--sub);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);margin-top:14px;padding:20px 22px}
+.field{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px 16px;padding:10px 0}
+.field+.field{border-top:1px dotted var(--line)}
+.field label{font-size:13.5px;font-weight:600}
+.field small{grid-column:2;font-size:12px;color:var(--sub);margin-top:-4px}
+input[type=text],input[type=number]{width:100%;height:42px;padding:0 12px;border:1px solid #c9bda9;background:#fff;font:inherit;color:inherit;border-radius:2px}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+input:focus{outline:2px solid var(--brass);outline-offset:1px}
+.inline{display:flex;align-items:center;gap:10px}
+.inline input[type=number]{width:96px}
+.check{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--wine)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;color:var(--sub);text-align:left;padding:0 6px 8px;white-space:nowrap}
+td{padding:6px;vertical-align:middle;border-top:1px dotted var(--line)}
+td.no{width:34px;text-align:center;font-size:12px;color:var(--sub)}
+tr.first td.no{color:var(--red);font-weight:700}
+td.name{width:150px}td.w{width:108px}td.s{width:84px}
+td.pct{width:86px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;white-space:nowrap}
+td.pct span{display:block;height:4px;background:var(--line);margin-top:4px;position:relative}
+td.pct span i{position:absolute;left:0;top:0;bottom:0;background:var(--wine)}
+td.act{width:104px;white-space:nowrap;text-align:right}
+.mini{width:30px;height:30px;border:1px solid #c9bda9;background:#fff;border-radius:2px;cursor:pointer;font-size:13px;color:var(--ink)}
+.mini:disabled{opacity:.3;cursor:default}
+.mini.del{color:var(--red)}
+.tfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.add{height:40px;padding:0 18px;border:1px dashed var(--brass);background:transparent;color:var(--wine);font:inherit;font-size:14px;cursor:pointer;border-radius:2px}
+.sum{font-size:13px;color:var(--sub)}
+.sum b{color:var(--ink)}
+.sum .bad{color:var(--red);font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(29,18,20,.96);color:#f1e7d6;padding:14px 24px}
+.bar .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.msg{flex:1;font-size:13.5px;min-height:1.7em}
+.msg.ok{color:#a6dcbb}.msg.ng{color:#ff9f95}
+.btn{height:46px;padding:0 24px;border:0;border-radius:2px;font:inherit;font-weight:700;font-size:14.5px;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.btn.save{background:#d7b77c;color:var(--ink)}
+.btn.pub{background:transparent;color:#f1e7d6;box-shadow:inset 0 0 0 1px #d7b77c}
+.btn:disabled{opacity:.5;cursor:default}
+.offline{margin-top:34px;padding:22px;background:var(--card);border:1px solid var(--red);display:none}
+.offline h2{color:var(--red)}
+ol.steps{margin:10px 0 0 1.4em;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="en">LUCKY ROULETTE ADMIN</div>
+      <h1>ルーレット管理画面</h1>
+    </div>
+    <a href="../?reset" target="_blank" rel="noopener">ルーレットを開いて確認する ↗</a>
+  </header>
+
+  <div class="offline" id="offline">
+    <h2>この画面は、このパソコンでだけ使えます</h2>
+    <ol class="steps">
+      <li>パソコンの「lucky-roulette」フォルダを開く</li>
+      <li>「管理画面を開く.command」をダブルクリックする</li>
+    </ol>
+  </div>
+
+  <main id="main" hidden>
+    <section>
+      <h2>基本の設定</h2>
+      <div class="card">
+        <div class="field">
+          <label for="shopName">店名</label>
+          <input type="text" id="shopName" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="validDays">特典の有効期限</label>
+          <div class="inline">抽選日を含めて <input type="number" id="validDays" min="1" max="365"> 日間</div>
+          <small>1 にすると「抽選した当日のみ」になります。</small>
+        </div>
+        <div class="field">
+          <label>抽選できる回数</label>
+          <label class="check"><input type="checkbox" id="oncePerDay"> 1日1回までにする</label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>賞と当選確率</h2>
+      <p class="hint">「当たりやすさ」は数字が大きいほど当たります。合計を 100 にすると、そのまま％になります。いちばん上の賞は、円盤で赤く目立つマスになります。</p>
+      <div class="card">
+        <table>
+          <thead><tr><th></th><th>賞の名前</th><th>特典の内容</th><th>当たりやすさ</th><th>当選確率</th><th>マスの数</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="tfoot">
+          <button class="add" id="add" type="button">＋ 賞を追加する</button>
+          <div class="sum" id="sum"></div>
+        </div>
+      </div>
+      <p class="hint">「マスの数」は円盤の見た目だけで、当選確率には影響しません（合計 4〜12 マス）。</p>
+    </section>
+  </main>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div class="msg" id="msg"></div>
+    <button class="btn save" id="save" type="button">保存する</button>
+    <button class="btn pub" id="publish" type="button">サイトに公開する</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let prizes = [], dirty = false;
+
+function say(text, kind = '') { $('msg').textContent = text; $('msg').className = 'msg ' + kind; }
+function touch() { dirty = true; say('まだ保存していない変更があります。'); }
+
+function renderRows() {
+  $('rows').innerHTML = prizes.map((p, i) => `
+    <tr class="${i === 0 ? 'first' : ''}" data-i="${i}">
+      <td class="no">${i === 0 ? '特' : i + 1}</td>
+      <td class="name"><input type="text" data-k="name" maxlength="8" value="${esc(p.name)}" aria-label="賞の名前"></td>
+      <td><input type="text" data-k="benefit" maxlength="20" value="${esc(p.benefit)}" aria-label="特典の内容"></td>
+      <td class="w"><input type="number" data-k="weight" min="0" step="any" value="${esc(p.weight)}" aria-label="当たりやすさ"></td>
+      <td class="pct"><em style="font-style:normal"></em><span><i></i></span></td>
+      <td class="s"><input type="number" data-k="slots" min="1" max="6" step="1" value="${esc(p.slots)}" aria-label="マスの数"></td>
+      <td class="act">
+        <button class="mini" data-a="up" type="button" title="上へ" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="mini" data-a="down" type="button" title="下へ" ${i === prizes.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="mini del" data-a="del" type="button" title="削除" ${prizes.length <= 2 ? 'disabled' : ''}>×</button>
+      </td>
+    </tr>`).join('');
+  $('add').disabled = prizes.length >= 8;
+  renderSums();
+}
+
+function renderSums() {
+  const total = prizes.reduce((t, p) => t + (Number(p.weight) || 0), 0);
+  const slots = prizes.reduce((t, p) => t + (Math.floor(Number(p.slots)) || 0), 0);
+  document.querySelectorAll('#rows tr').forEach((tr, i) => {
+    const pct = total > 0 ? (Number(prizes[i].weight) || 0) / total * 100 : 0;
+    tr.querySelector('.pct em').textContent = (pct >= 10 || pct === 0 ? pct.toFixed(1) : pct.toFixed(2)) + '%';
+    tr.querySelector('.pct i').style.width = pct + '%';
+  });
+  const slotsBad = slots < 4 || slots > 12;
+  $('sum').innerHTML = `当たりやすさの合計 <b>${+total.toFixed(4)}</b>　／　マスの合計 <b class="${slotsBad ? 'bad' : ''}">${slots}</b>${slotsBad ? '（4〜12にしてください）' : ''}`;
+}
+
+function collect() {
+  return {
+    shopName: $('shopName').value,
+    validDays: $('validDays').value,
+    oncePerDay: $('oncePerDay').checked,
+    prizes: prizes.map(p => ({ id: p.id, name: p.name, benefit: p.benefit, weight: p.weight, slots: p.slots })),
+  };
+}
+
+function fill(cfg) {
+  $('shopName').value = cfg.shopName;
+  $('validDays').value = cfg.validDays;
+  $('oncePerDay').checked = !!cfg.oncePerDay;
+  prizes = cfg.prizes.map(p => ({ ...p }));
+  renderRows();
+}
+
+async function post(url, data) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) });
+  return r.json();
+}
+
+async function save() {
+  $('save').disabled = true;
+  try {
+    const r = await post('/api/config', collect());
+    if (!r.ok) { say(r.message, 'ng'); return false; }
+    fill(r.config); dirty = false;
+    say('保存しました。まだ公開はされていません。「ルーレットを開いて確認する」で確認できます。', 'ok');
+    return true;
+  } catch (e) { say('保存できませんでした。管理画面を開き直してください。', 'ng'); return false; }
+  finally { $('save').disabled = false; }
+}
+
+async function publish() {
+  if (!confirm('いまの設定を公開ページに反映します。よろしいですか？')) return;
+  $('publish').disabled = true;
+  try {
+    if (!(await save())) return;
+    say('公開しています…');
+    const r = await post('/api/publish');
+    say(r.message, r.ok ? 'ok' : 'ng');
+  } catch (e) { say('公開できませんでした。ネット接続を確認してください。', 'ng'); }
+  finally { $('publish').disabled = false; }
+}
+
+$('rows').addEventListener('input', e => {
+  const tr = e.target.closest('tr'), k = e.target.dataset.k;
+  if (!tr || !k) return;
+  prizes[+tr.dataset.i][k] = e.target.value;
+  renderSums(); touch();
+});
+$('rows').addEventListener('click', e => {
+  const a = e.target.dataset.a, tr = e.target.closest('tr');
+  if (!a || !tr) return;
+  const i = +tr.dataset.i;
+  if (a === 'del') { if (!confirm(`「${prizes[i].name}」を削除しますか？`)) return; prizes.splice(i, 1); }
+  if (a === 'up') [prizes[i - 1], prizes[i]] = [prizes[i], prizes[i - 1]];
+  if (a === 'down') [prizes[i + 1], prizes[i]] = [prizes[i], prizes[i + 1]];
+  renderRows(); touch();
+});
+$('add').addEventListener('click', () => {
+  prizes.push({ id: '', name: '', benefit: '', weight: 0, slots: 1 });
+  renderRows(); touch();
+  document.querySelector('#rows tr:last-child input').focus();
+});
+['shopName', 'validDays', 'oncePerDay'].forEach(id => $(id).addEventListener('input', touch));
+$('save').addEventListener('click', save);
+$('publish').addEventListener('click', publish);
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+fetch('/api/config').then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(cfg => { fill(cfg); $('main').hidden = false; $('bar').hidden = false; })
+  .catch(() => { $('offline').style.display = 'block'; });
+</script>
+</body>
+</html>

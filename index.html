@@ -270,26 +270,38 @@ footer{margin-top:40px;text-align:center;font-family:var(--latin);font-size:10px
   </div>
 </div>
 
+<script>document.write('<script src="config.js?v=' + Date.now() + '"><\/script>')</script>
 <script>
-/* =========================================================
-   設定 ― 変更するのはここだけで大丈夫です
-   weight は「当たりやすさ」。合計に対する割合で当たります。
-   ========================================================= */
-const CONFIG = {
-  shopName: 'SHOP NAME',          // 店名
-  oncePerDay: true,               // true = 1日1回まで
-  validDays: 7,                  // 特典の有効日数（1 = 抽選した当日のみ、7 = 抽選日を含めて7日間）
+/* 設定は config.js にあります（管理画面から保存すると書き換わります） */
+const DEFAULTS = {
+  shopName: 'SHOP NAME',
+  oncePerDay: true,
+  validDays: 7,
   prizes: [
-    { id: 'S', name: '特賞',   benefit: '5,000円OFF', weight: 2  },
-    { id: 'A', name: 'A賞',    benefit: '3,000円OFF', weight: 8  },
-    { id: 'B', name: 'B賞',    benefit: '2,000円OFF', weight: 15 },
-    { id: 'C', name: 'C賞',    benefit: '1,000円OFF', weight: 25 },
-    { id: 'P', name: '参加賞', benefit: '指名料無料', weight: 50 },
+    { id: 'S', name: '特賞',   benefit: '5,000円OFF', weight: 2,  slots: 1 },
+    { id: 'A', name: 'A賞',    benefit: '3,000円OFF', weight: 8,  slots: 1 },
+    { id: 'B', name: 'B賞',    benefit: '2,000円OFF', weight: 15, slots: 1 },
+    { id: 'C', name: 'C賞',    benefit: '1,000円OFF', weight: 25, slots: 2 },
+    { id: 'P', name: '参加賞', benefit: '指名料無料', weight: 50, slots: 3 },
   ],
-  // 円盤の並び（時計回り）。見た目だけで、当選確率には影響しません
-  wheel: ['S', 'P', 'C', 'A', 'P', 'B', 'C', 'P'],
 };
+const CONFIG = Object.assign({}, DEFAULTS, window.ROULETTE_CONFIG || {});
+if (!Array.isArray(CONFIG.prizes) || CONFIG.prizes.length < 2) CONFIG.prizes = DEFAULTS.prizes;
 
+// 円盤の並び：同じ賞がなるべく隣り合わないように自動で散らす（当選確率には影響しません）
+CONFIG.wheel = (() => {
+  const items = [];
+  CONFIG.prizes.forEach((p, i) => {
+    const k = Math.max(1, Math.floor(Number(p.slots) || 1));
+    const phi = i === 0 ? 0 : (i * 0.618) % 1;
+    for (let j = 0; j < k; j++) items.push({ id: p.id, pos: (j + phi) / k, i });
+  });
+  items.sort((x, y) => x.pos - y.pos || x.i - y.i);
+  return items.map(x => x.id);
+})();
+
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const textUnits = t => [...String(t)].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : 0.6), 0) || 1;
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
@@ -305,7 +317,7 @@ function paintStatic() {
   $('foot').textContent = CONFIG.shopName;
   $('today').textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${WEEK_EN[d.getDay()]}`;
   $('prizes').innerHTML = CONFIG.prizes.map((p, i) =>
-    `<li class="${i === 0 ? 'top-prize' : ''}"><span class="n">${p.name}</span><span class="b">${p.benefit}</span></li>`
+    `<li class="${i === 0 ? 'top-prize' : ''}"><span class="n">${esc(p.name)}</span><span class="b">${esc(p.benefit)}</span></li>`
   ).join('');
   if (!CONFIG.oncePerDay) $('limit').textContent = '何度でも挑戦できます';
   $('noteValid').textContent = CONFIG.validDays > 1
@@ -321,17 +333,21 @@ function drawWheel() {
     return `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
   };
   let s = `<circle r="166" fill="#170c0f"/><circle r="164" fill="none" stroke="#c3a167" stroke-width="2"/>`;
+  const chord = r => 2 * r * Math.sin(Math.PI / n);
+  let light = false;
   CONFIG.wheel.forEach((id, i) => {
     const p = prizeById(id);
-    const special = i === 0 && id === CONFIG.prizes[0].id;
-    const light = i % 2 === 1;
+    const special = id === CONFIG.prizes[0].id;
+    if (!special) light = !light;
     const fill = special ? '#c4352b' : light ? '#efe5d3' : '#4a121c';
     const ink = special ? '#fff3dc' : light ? '#1d1214' : '#efe5d3';
     const sub = special ? '#ffd9a0' : light ? '#8b2a2a' : '#d9bb84';
+    const fsName = Math.min(23, chord(104) * 0.74 / textUnits(p.name)).toFixed(1);
+    const fsSub = Math.min(10.5, chord(84) * 0.8 / textUnits(p.benefit)).toFixed(1);
     s += `<path d="M0 0 L${pt(i * seg, R)} A${R} ${R} 0 0 1 ${pt((i + 1) * seg, R)} Z" fill="${fill}" stroke="#c3a167" stroke-width="1"/>`;
     s += `<g transform="rotate(${i * seg + seg / 2})">
-      <text y="-104" font-size="${p.name.length > 2 ? 19 : 23}" letter-spacing="1" fill="${ink}">${p.name}</text>
-      <text y="-84" font-size="10" letter-spacing=".5" fill="${sub}">${p.benefit}</text>
+      <text y="-104" font-size="${fsName}" fill="${ink}">${esc(p.name)}</text>
+      <text y="-84" font-size="${fsSub}" fill="${sub}">${esc(p.benefit)}</text>
     </g>`;
   });
   s += `<circle r="${R}" fill="none" stroke="#c3a167" stroke-width="3"/>
